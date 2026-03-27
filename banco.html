@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsillo - Vincular Banco</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background-color: #f0f7ff; display: flex; flex-direction: column; 
+            align-items: center; min-height: 100vh; position: relative; 
+            overflow-x: hidden; color: #4a5568;
+        }
+
+        .back-link {
+            position: absolute; top: 20px; left: 20px; z-index: 20; 
+            display: flex; align-items: center; gap: 5px; color: white; 
+            text-decoration: none; font-weight: 700; font-size: 0.9rem;
+        }
+
+        .wave-top { position: absolute; top: 0; left: 0; width: 100%; height: 180px; z-index: 1; }
+
+        .mobile-container {
+            width: 90%; max-width: 400px; display: flex; flex-direction: column; 
+            align-items: center; padding-top: 50px; flex: 1; z-index: 10;
+        }
+
+        .logo-container {
+            width: 80px; height: 80px; background-color: white; border-radius: 25px; 
+            display: flex; justify-content: center; align-items: center; 
+            border: 3px solid #3895d3; margin-bottom: 25px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .logo-text { font-size: 40px; font-weight: 800; color: #3895d3; }
+
+        .contact-card {
+            background: white; width: 100%; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); position: relative; 
+            padding: 40px 20px 25px; display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .card-title {
+            position: absolute; top: -18px; left: 50%; transform: translateX(-50%); 
+            background: #1d3b84; color: white; padding: 8px 25px; border-radius: 20px;
+            font-size: 0.9rem; font-weight: 800; white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(29, 59, 132, 0.2);
+        }
+
+        .label-container { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+        .input-group label { font-size: 0.8rem; font-weight: 700; color: #718096; margin-left: 5px; }
+
+        .btn-help {
+            background: #e5f0fa; color: #3895d3; border: none; padding: 2px 10px;
+            border-radius: 10px; font-size: 0.65rem; font-weight: 800; cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%; padding: 12px; border: 2px solid #edf2f7;
+            border-radius: 12px; font-size: 0.9rem; outline: none; color: #4a5568;
+            transition: all 0.3s;
+        }
+        .input-group input:focus, .input-group select:focus { border-color: #3895d3; background: #f8fbff; }
+
+        .btn-connect {
+            background: #3895d3; color: white; border: none; width: 100%; padding: 16px; 
+            border-radius: 18px; font-size: 1.1rem; font-weight: 800; cursor: pointer;
+            box-shadow: 0 6px 15px rgba(56, 149, 211, 0.3); margin-top: 10px;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .btn-connect:disabled { background: #a0aec0; cursor: not-allowed; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none; justify-content: center;
+            align-items: center; z-index: 1000; backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white; width: 85%; max-width: 320px; padding: 30px 25px;
+            border-radius: 25px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: popIn 0.3s ease-out;
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .btn-ok {
+            background: #4a5568; color: white; border: none; padding: 12px;
+            border-radius: 15px; font-weight: 800; cursor: pointer; width: 100%; margin-top: 15px;
+        }
+
+        .wave-bottom-svg { width: 100%; position: fixed; bottom: -5px; height: 100px; z-index: -1; }
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="modal-alert">
+        <div class="modal-content">
+            <span class="material-symbols-rounded" id="alert-icon" style="font-size: 48px; color: #3895d3; margin-bottom: 10px;">help_center</span>
+            <h3 id="alert-title">Ayuda</h3>
+            <p id="alert-text">Información aquí.</p>
+            <button class="btn-ok" onclick="closeAlert()">Entendido</button>
+        </div>
+    </div>
+
+    <a href="principal.html" class="back-link">
+        <span class="material-symbols-rounded">arrow_back_ios</span> Regresar
+    </a>
+
+    <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,96L48,112C96,128,192,160,288,144C384,128,480,64,576,64C672,64,768,128,864,154.7C960,181,1056,171,1152,144C1248,117,1344,75,1392,53.3L1440,32L1440,0L0,0Z"></path>
+    </svg>
+
+    <div class="mobile-container">
+        <div class="logo-container"><span class="logo-text">B</span></div>
+
+        <div class="contact-card">
+            <div class="card-title">Vincular tu Banco</div>
+            
+            <div class="input-group">
+                <label>Institución Financiera</label>
+                <select id="banco-select">
+                    <option value="" disabled selected>Selecciona tu banco</option>
+                    <option value="BBVA">BBVA</option>
+                    <option value="Santander">Santander</option>
+                    <option value="Citibanamex">Citibanamex</option>
+                    <option value="HSBC">HSBC</option>
+                    <option value="Banorte">Banorte</option>
+                </select>
+            </div>
+            
+            <div class="input-group">
+                <div class="label-container">
+                    <label>Titular de la cuenta</label>
+                    <button class="btn-help" onclick="showAlert('Titular de Cuenta', 'Nombre legal en tu contrato. Bolsillo lo usa para verificar la propiedad de la cuenta.', false)">¿Qué es?</button>
+                </div>
+                <input type="text" id="titular" placeholder="Nombre completo">
+            </div>
+
+            <div class="input-group">
+                <label>Últimos 4 dígitos</label>
+                <input type="text" id="cuenta" maxlength="4" placeholder="Solo números (ej: 1234)" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+
+            <div class="input-group">
+                <div class="label-container">
+                    <label>Tipo de Cuenta</label>
+                    <button class="btn-help" onclick="showAlert('Tipo de Cuenta', 'Ahorro: Capital guardado.\nNómina: Recepción de sueldo.\nCrédito: Tarjeta bancaria.', false)">¿Qué es?</button>
+                </div>
+                <select id="tipo-cuenta">
+                    <option value="" disabled selected>Selecciona tipo</option>
+                    <option value="Ahorro">Ahorro</option>
+                    <option value="Nómina">Nómina</option>
+                    <option value="Crédito">Crédito</option>
+                </select>
+            </div>
+
+            <button class="btn-connect" id="btn-conectar">
+                Conectar ahora 
+                <span class="material-symbols-rounded" style="font-size: 20px;">sync</span>
+            </button>
+        </div>
+    </div>
+
+    <svg class="wave-bottom-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,160L60,144C120,128,240,96,360,106.7C480,117,600,171,720,186.7C840,203,960,181,1080,160C1200,139,1320,117,1380,106.7L1440,96L1440,320L0,320Z"></path>
+    </svg>
+
+    <script>
+        const modal = document.getElementById('modal-alert');
+
+        function showAlert(title, text, isError = true) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-text').innerText = text;
+            const icon = document.getElementById('alert-icon');
+            
+            if(isError) {
+                icon.innerText = "warning";
+                icon.style.color = "#d33838";
+                document.getElementById('alert-title').style.color = "#d33838";
+            } else {
+                icon.innerText = "help_center";
+                icon.style.color = "#3895d3";
+                document.getElementById('alert-title').style.color = "#1d3b84";
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeAlert() { modal.style.display = 'none'; }
+
+        document.getElementById('btn-conectar').addEventListener('click', function() {
+            const banco = document.getElementById('banco-select').value;
+            const titular = document.getElementById('titular').value.trim();
+            const cuenta = document.getElementById('cuenta').value;
+            const tipo = document.getElementById('tipo-cuenta').value;
+            const btn = this;
+
+            if (!banco || !titular || cuenta.length < 4 || !tipo) {
+                showAlert("Campos incompletos", "Por favor, completa todos los datos para una vinculación segura.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = 'Conectando... <span class="material-symbols-rounded" style="font-size: 20px;">sync</span>';
+
+            setTimeout(() => {
+                localStorage.setItem('temp_banco', JSON.stringify({ banco, titular, cuenta, tipo }));
+                showAlert("¡Éxito!", "Banco vinculado correctamente. Volviendo al registro...", false);
+                
+                setTimeout(() => {
+                    window.location.href = 'principal.html';
+                }, 1500);
+            }, 1200);
+        });
+    </script>
+</body>
+</html>

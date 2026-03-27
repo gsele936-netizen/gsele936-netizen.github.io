@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsillo - Reportes Inteligentes</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background-color: #f0f7ff; display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; color: #4a5568; padding-bottom: 80px; overflow-x: hidden;
+        }
+
+        .back-nav {
+            position: absolute; top: 25px; left: 15px; z-index: 100;
+            display: flex; align-items: center; text-decoration: none;
+            color: white; font-weight: 800; gap: 5px; font-size: 0.9rem;
+        }
+
+        .wave-top { position: absolute; top: 0; left: 0; width: 100%; height: 220px; z-index: 1; }
+
+        .mobile-container {
+            width: 92%; max-width: 500px; margin-top: 80px;
+            display: flex; flex-direction: column; gap: 18px; z-index: 10;
+        }
+
+        .title-badge {
+            background: white; padding: 12px 30px; border-radius: 25px;
+            font-size: 1.1rem; font-weight: 900; color: #1d3b84; align-self: center;
+            box-shadow: 0 10px 25px rgba(29,59,132,0.1); margin-bottom: 5px;
+        }
+
+        .card {
+            background: white; border-radius: 28px; padding: 22px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.04);
+        }
+
+        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        
+        .btn-help {
+            background: #e5f0fa; border: none; color: #3895d3;
+            font-size: 0.65rem; font-weight: 800; padding: 4px 10px;
+            border-radius: 10px; cursor: pointer; transition: 0.2s;
+        }
+        .btn-help:hover { background: #3895d3; color: white; }
+
+        .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        
+        select {
+            width: 100%; padding: 14px; border-radius: 15px; border: 2px solid #f0f7ff;
+            background: #f8fafc; font-weight: 800; color: #1d3b84; outline: none; font-size: 0.85rem;
+        }
+
+        .chart-container { width: 100%; height: 240px; margin: 15px 0; position: relative; }
+
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .summary-box {
+            background: white; padding: 18px; border-radius: 22px;
+            border-left: 5px solid #cbd5e0; box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        }
+        .summary-box.income { border-left-color: #2ecc71; }
+        .summary-box.expense { border-left-color: #e74c3c; }
+        .summary-box.tax { border-left-color: #9c27b0; }
+
+        .s-label { font-size: 0.7rem; font-weight: 800; color: #a0aec0; text-transform: uppercase; display: block; margin-bottom: 4px; }
+        .s-value { font-size: 1.15rem; font-weight: 900; color: #1d3b84; }
+
+        .btn-main {
+            width: 100%; background: #1d3b84; color: white; border: none;
+            padding: 18px; border-radius: 20px; font-weight: 900; cursor: pointer;
+            transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 8px 20px rgba(29,59,132,0.2);
+        }
+        .btn-main:active { transform: scale(0.98); }
+        .btn-main:disabled { background: #cbd5e0; color: #718096; cursor: not-allowed; box-shadow: none; }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .modal-content {
+            background: white; width: 85%; max-width: 350px;
+            padding: 30px 25px; border-radius: 30px; text-align: center;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+        }
+        .btn-understood {
+            background: #1d3b84; color: white; border: none; margin-top: 20px;
+            padding: 14px; border-radius: 15px; font-weight: 800; width: 100%; cursor: pointer;
+        }
+
+        .wave-bottom { position: fixed; bottom: 0; width: 100%; height: 80px; z-index: -1; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="modal-help">
+        <div class="modal-content">
+            <span class="material-symbols-rounded" id="help-icon" style="font-size: 54px; color: #3895d3; margin-bottom: 12px;">info</span>
+            <h3 id="help-title" style="color: #1d3b84; font-weight: 900; font-size: 1.3rem;">Ayuda</h3>
+            <p id="help-text" style="font-size: 0.95rem; color: #718096; line-height: 1.5; margin-top: 10px;"></p>
+            <button class="btn-understood" onclick="closeHelp()">¡Entendido!</button>
+        </div>
+    </div>
+
+    <a href="principal.html" class="back-nav">
+        <span class="material-symbols-rounded">arrow_back_ios</span> Regresar
+    </a>
+
+    <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,64L48,80C96,96,192,128,288,128C384,128,480,96,576,85.3C672,75,768,85,864,112C960,139,1056,181,1152,181C1248,181,1344,139,1392,117.3L1440,96L1440,0L0,0Z"></path>
+    </svg>
+
+    <div class="mobile-container">
+        <div class="title-badge">Reportes</div>
+
+        <div class="card">
+            <div class="filter-grid">
+                <div>
+                    <div class="label-row">
+                        <label style="font-size: 0.7rem; font-weight: 900; color: #a0aec0;">PERIODO</label>
+                        <button class="btn-help" onclick="showHelp('Periodo de Tiempo', 'Define el rango de tus datos. \'Este Mes\' muestra lo actual, mientras que \'Este Año\' suma todo tu historial acumulado.')">¿Qué es?</button>
+                    </div>
+                    <select id="periodo">
+                        <option value="mes">Este Mes</option>
+                        <option value="anio">Este Año</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="label-row">
+                        <label style="font-size: 0.7rem; font-weight: 900; color: #a0aec0;">REPORTE</label>
+                        <button class="btn-help" onclick="showHelp('Tipo de Análisis', 'GENERAL: Muestra tu flujo de caja total.\nFISCAL: Se enfoca en el cálculo de impuestos según tus facturas deducibles.')">¿Qué es?</button>
+                    </div>
+                    <select id="tipo-rep">
+                        <option value="general">📊 General</option>
+                        <option value="fiscal">⚖️ Fiscal</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="text-align: center;">
+            <div class="label-row">
+                <label style="font-size: 0.8rem; font-weight: 900; color: #1d3b84;">FLUJO DE EFECTIVO</label>
+                <button class="btn-help" onclick="showHelp('Gráfico Financiero', 'Este gráfico de dona muestra la distribución de tu dinero: VERDE (Ingresos), ROJO (Gastos) y MORADO (Reserva para Impuestos).')">¿Qué es?</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="miGrafica"></canvas>
+            </div>
+            <p id="desc-analisis" style="font-size: 0.8rem; color: #718096; font-style: italic; background: #f8fafc; padding: 10px; border-radius: 12px;">Analizando tus movimientos...</p>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-box income">
+                <span class="s-label">Ingresos</span>
+                <span class="s-value" id="res-ingresos">$0</span>
+            </div>
+            <div class="summary-box expense">
+                <span class="s-label">Gastos</span>
+                <span class="s-value" id="res-gastos">$0</span>
+            </div>
+            <div class="summary-box tax">
+                <span class="s-label">Reserva IVA</span>
+                <span class="s-value" id="res-impuesto">$0</span>
+            </div>
+            <div class="summary-box" style="border-left-color: #3895d3;">
+                <span class="s-label">Utilidad Real</span>
+                <span class="s-value" id="res-utilidad">$0</span>
+            </div>
+        </div>
+
+        <button class="btn-main" id="btn-analizar" onclick="actualizarReporte()">
+            <span class="material-symbols-rounded" id="btn-icon">analytics</span> 
+            <span id="btn-text">Actualizar Análisis</span>
+        </button>
+    </div>
+
+    <svg class="wave-bottom" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,224L48,213.3C96,203,192,181,288,186.7C384,192,480,224,576,218.7C672,213,768,171,864,149.3C960,128,1056,128,1152,149.3C1248,171,1344,213,1392,234.7L1440,256L1440,320L0,320Z"></path>
+    </svg>
+
+    <script>
+        let chartInstance = null;
+
+        function showHelp(title, text) {
+            document.getElementById('help-title').innerText = title;
+            document.getElementById('help-text').innerText = text;
+            document.getElementById('modal-help').style.display = 'flex';
+        }
+        function closeHelp() { document.getElementById('modal-help').style.display = 'none'; }
+
+        function validarYBloquear() {
+            const movs = JSON.parse(localStorage.getItem('bolsillo_movs')) || [];
+            const btn = document.getElementById('btn-analizar');
+            const btnText = document.getElementById('btn-text');
+            const btnIcon = document.getElementById('btn-icon');
+
+            if (movs.length === 0) {
+                btn.disabled = true;
+                btnText.innerText = "Sin movimientos";
+                btnIcon.innerText = "lock";
+                return false;
+            }
+            btn.disabled = false;
+            return true;
+        }
+
+        function actualizarReporte() {
+            const movs = JSON.parse(localStorage.getItem('bolsillo_movs')) || [];
+            let ingresos = 0, gastos = 0, deducibles = 0;
+
+            movs.forEach(t => {
+                let m = parseFloat(t.monto);
+                if (t.tipo === 'ingreso') ingresos += m;
+                else {
+                    gastos += m;
+                    if (t.deducible) deducibles += m;
+                }
+            });
+
+            const utilidad = ingresos - gastos;
+            let baseGravable = Math.max(0, ingresos - deducibles);
+            const impuesto = baseGravable * 0.16;
+
+            document.getElementById('res-ingresos').innerText = `$${ingresos.toLocaleString()}`;
+            document.getElementById('res-gastos').innerText = `$${gastos.toLocaleString()}`;
+            document.getElementById('res-utilidad').innerText = `$${utilidad.toLocaleString()}`;
+            document.getElementById('res-impuesto').innerText = `$${impuesto.toLocaleString()}`;
+            
+            const porc = ingresos > 0 ? ((gastos/ingresos)*100).toFixed(0) : 0;
+            document.getElementById('desc-analisis').innerHTML = `Tus gastos representan el <b>${porc}%</b> de tus ingresos totales.`;
+
+            const ctx = document.getElementById('miGrafica').getContext('2d');
+            if (chartInstance) chartInstance.destroy();
+
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ingresos', 'Gastos', 'Impuestos'],
+                    datasets: [{
+                        data: [ingresos, gastos, impuesto],
+                        backgroundColor: ['#2ecc71', '#e74c3c', '#9c27b0'],
+                        borderWidth: 6,
+                        borderColor: '#ffffff',
+                        hoverOffset: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1d3b84',
+                            titleFont: { size: 14, weight: 'bold' },
+                            bodyFont: { size: 13 },
+                            padding: 12,
+                            cornerRadius: 12
+                        }
+                    },
+                    cutout: '72%'
+                }
+            });
+        }
+
+        window.onload = () => {
+            if (validarYBloquear()) {
+                actualizarReporte();
+            }
+        };
+    </script>
+</body>
+</html>

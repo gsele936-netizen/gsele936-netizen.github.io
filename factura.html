@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsillo - Gestión Fiscal</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body { background-color: #f0f7ff; display: flex; flex-direction: column; align-items: center; min-height: 100vh; color: #4a5568; padding-bottom: 40px; }
+        .back-nav { position: absolute; top: 20px; left: 15px; z-index: 100; display: flex; align-items: center; text-decoration: none; color: white; font-weight: 800; gap: 5px; }
+        .wave-top { position: absolute; top: 0; left: 0; width: 100%; height: 160px; z-index: 1; }
+
+        .mobile-container { width: 92%; max-width: 450px; margin-top: 60px; z-index: 10; display: flex; flex-direction: column; gap: 15px; }
+        .glass-card { background: white; border-radius: 28px; padding: 22px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
+        
+        .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px; }
+        .card-title { display: flex; align-items: center; gap: 8px; color: #1d3b84; font-weight: 900; font-size: 1.1rem; }
+        .btn-help { background: #e5f0fa; border: none; color: #3895d3; font-size: 0.7rem; font-weight: 800; padding: 6px 12px; border-radius: 12px; cursor: pointer; }
+
+        .help-box { display: none; background: #f0f7ff; border-radius: 15px; padding: 12px; margin-bottom: 15px; border-left: 4px solid #3895d3; font-size: 0.75rem; color: #5a7b9a; line-height: 1.4; animation: fadeIn 0.3s; }
+
+        .calendar-strip { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 15px; overflow-x: auto; padding: 5px 0; }
+        .cal-day { 
+            min-width: 60px; height: 80px; background: #f8fafc; border-radius: 20px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center; 
+            cursor: pointer; border: 2px solid transparent; transition: 0.3s;
+        }
+        .cal-day.active { background: #1d3b84; color: white; transform: scale(1.05); box-shadow: 0 5px 15px rgba(29,59,132,0.2); }
+        .cal-day span:first-child { font-size: 0.6rem; font-weight: 700; text-transform: uppercase; opacity: 0.8; }
+        .cal-day span:last-child { font-size: 1.3rem; font-weight: 800; }
+        .dot { width: 5px; height: 5px; background: #f56565; border-radius: 50%; margin-top: 4px; display: none; }
+        .has-event .dot { display: block; }
+
+        .event-viewer { background: #f0f7ff; border-radius: 20px; padding: 15px; display: flex; align-items: center; gap: 12px; }
+
+        .doc-list { margin: 15px 0; display: flex; flex-direction: column; gap: 10px; }
+        .doc-item { display: flex; align-items: center; gap: 12px; padding: 12px; background: #f8fafc; border-radius: 18px; border: 1px solid #edf2f7; animation: slideIn 0.4s; }
+        
+        #upload-status { display: none; margin-bottom: 10px; }
+        .progress-bar { width: 100%; height: 8px; background: #edf2f7; border-radius: 10px; overflow: hidden; margin-top: 5px; }
+        .progress-fill { width: 0%; height: 100%; background: #3895d3; transition: width 0.1s; }
+
+        .btn-main { background: #3895d3; color: white; border: none; width: 100%; padding: 16px; border-radius: 20px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 15px rgba(56,149,211,0.2); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+
+    <a href="principal.html" class="back-nav">
+        <span class="material-symbols-rounded">arrow_back_ios</span> Regresar
+    </a>
+
+    <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,64L48,80C96,96,192,128,288,128C384,128,480,96,576,85.3C672,75,768,85,864,112C960,139,1056,181,1152,181C1248,181,1344,139,1392,117.3L1440,96L1440,0L0,0Z"></path>
+    </svg>
+
+    <div class="mobile-container">
+        
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title"><span class="material-symbols-rounded">calendar_today</span> Calendario Fiscal</div>
+                <button class="btn-help" onclick="toggleHelp('h-cal')">¿Qué es?</button>
+            </div>
+            <div class="help-box" id="h-cal">Agenda tus obligaciones del mes. Los días con punto rojo indican fechas límite de declaraciones ante el SAT.</div>
+
+            <div class="calendar-strip" id="calendar-strip">
+                </div>
+
+            <div class="event-viewer" id="ev-viewer">
+                <span class="material-symbols-rounded" id="ev-icon" style="color:#3895d3">event_note</span>
+                <div class="ev-text">
+                    <h4 id="ev-t" style="font-size:0.85rem; color:#1d3b84;">Selecciona un día</h4>
+                    <p id="ev-d" style="font-size:0.75rem;">Haz clic en una fecha para ver detalles.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <div class="card-header">
+                <div class="card-title"><span class="material-symbols-rounded">description</span> Mis Facturas</div>
+                <button class="btn-help" onclick="toggleHelp('h-doc')">¿Qué es?</button>
+            </div>
+            <div class="help-box" id="h-doc">Sube tus archivos XML o PDF. Bolsillo los procesa para que puedas deducir gastos y pagar menos impuestos.</div>
+
+            <div id="upload-status">
+                <p style="font-size: 0.7rem; font-weight: 800; color: #3895d3;">Subiendo factura...</p>
+                <div class="progress-bar"><div class="progress-fill" id="p-fill"></div></div>
+            </div>
+
+            <div class="doc-list" id="doc-list">
+                <div class="doc-item">
+                    <span class="material-symbols-rounded" style="color:#3895d3">receipt</span>
+                    <div>
+                        <h4 style="font-size:0.85rem;">Factura_Walmart.pdf</h4>
+                        <p style="font-size:0.65rem; color:#718096;">18 Mar • $850.00</p>
+                    </div>
+                </div>
+            </div>
+
+            <input type="file" id="file-input" style="display:none" onchange="simulateUpload(this)">
+            <button class="btn-main" onclick="document.getElementById('file-input').click()">
+                <span class="material-symbols-rounded">cloud_upload</span> Subir Factura
+            </button>
+            
+            <p style="font-size: 0.65rem; color: #a0aec0; text-align: center; margin-top: 15px;">
+                Descarga tus facturas del portal SAT y súbelas aquí.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        const taxEvents = {
+            "17": { t: "Pago de IVA e ISR", d: "Límite para declaraciones mensuales." },
+            "24": { t: "Contabilidad Electrónica", d: "Envío de balanza de comprobación." },
+            "30": { t: "Declaración Anual", d: "Último día para personas físicas." }
+        };
+
+        function setupCalendar() {
+            const container = document.getElementById('calendar-strip');
+            const days = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            const today = new Date();
+            const currentDay = today.getDate();
+
+            for (let i = -2; i <= 4; i++) {
+                const d = new Date();
+                d.setDate(today.getDate() + i);
+                const dayNum = d.getDate();
+                const dayName = days[d.getDay()];
+                const isToday = dayNum === currentDay;
+                const hasEvent = taxEvents[dayNum] ? 'has-event' : '';
+
+                container.innerHTML += `
+                    <div class="cal-day ${isToday ? 'active' : ''} ${hasEvent}" onclick="showDay(this, ${dayNum})">
+                        <span>${dayName}</span>
+                        <span>${dayNum}</span>
+                        <div class="dot"></div>
+                    </div>
+                `;
+            }
+        }
+
+        function showDay(el, day) {
+            document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('active'));
+            el.classList.add('active');
+
+            const ev = taxEvents[day];
+            const v = document.getElementById('ev-viewer');
+            if(ev) {
+                document.getElementById('ev-t').innerText = ev.t;
+                document.getElementById('ev-d').innerText = ev.d;
+                v.style.background = "#fff5f5";
+                document.getElementById('ev-t').style.color = "#c53030";
+            } else {
+                document.getElementById('ev-t').innerText = `Día ${day}`;
+                document.getElementById('ev-d').innerText = "Sin obligaciones pendientes.";
+                v.style.background = "#f0f7ff";
+                document.getElementById('ev-t').style.color = "#1d3b84";
+            }
+        }
+
+        function simulateUpload(input) {
+            if(!input.files[0]) return;
+            const fileName = input.files[0].name;
+            const status = document.getElementById('upload-status');
+            const bar = document.getElementById('p-fill');
+            
+            status.style.display = 'block';
+            let progress = 0;
+            
+            const interval = setInterval(() => {
+                progress += 5;
+                bar.style.width = progress + "%";
+                if(progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(() => {
+                        status.style.display = 'none';
+                        addDoc(fileName);
+                    }, 500);
+                }
+            }, 50);
+        }
+
+        function addDoc(name) {
+            const list = document.getElementById('doc-list');
+            const html = `
+                <div class="doc-item">
+                    <span class="material-symbols-rounded" style="color:#3895d3">picture_as_pdf</span>
+                    <div>
+                        <h4 style="font-size:0.85rem;">${name}</h4>
+                        <p style="font-size:0.65rem; color:#718096;">Recién subido • Procesando...</p>
+                    </div>
+                </div>
+            `;
+            list.insertAdjacentHTML('afterbegin', html);
+        }
+
+        function toggleHelp(id) {
+            const el = document.getElementById(id);
+            el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+
+        setupCalendar();
+    </script>
+</body>
+</html>

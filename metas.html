@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsillo - Metas Inteligentes</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background-color: #f0f7ff; display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; position: relative; overflow-x: hidden; color: #4a5568;
+            padding-bottom: 60px;
+        }
+
+        .back-nav {
+            position: absolute; top: 20px; left: 15px; z-index: 100;
+            display: flex; align-items: center; text-decoration: none;
+            color: white; font-weight: 700; gap: 5px;
+        }
+        .wave-top { position: absolute; top: 0; left: 0; width: 100%; height: 160px; z-index: 1; }
+
+        .mobile-container {
+            width: 95%; max-width: 450px; margin-top: 60px;
+            display: flex; flex-direction: column; align-items: center; z-index: 10;
+        }
+
+        .logo-container {
+            width: 70px; height: 70px; background-color: white; border-radius: 20px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 3px solid #3895d3; margin-bottom: 15px;
+        }
+
+        .goals-card {
+            background: white; width: 100%; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); overflow: hidden; margin-bottom: 15px;
+        }
+        .goals-header {
+            text-align: center; padding: 20px; font-weight: 800;
+            color: #1d3b84; font-size: 1.1rem; border-bottom: 2px solid #f0f7ff;
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { padding: 12px; font-size: 0.65rem; color: #a0aec0; text-transform: uppercase; text-align: center; }
+        td { padding: 15px 10px; font-size: 0.8rem; font-weight: 700; border-bottom: 1px solid #f1f5f9; text-align: center; }
+
+        .progress-bar-bg { width: 100%; background: #edf2f7; height: 8px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+        .progress-bar-fill { height: 100%; background: #3895d3; transition: width 0.6s ease; }
+
+        .btn-action {
+            background: #3895d3; color: white; border: none; width: 35px; height: 35px;
+            border-radius: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; margin: 0 auto;
+        }
+
+        .completed-section { width: 100%; background: #eef2ff; border-radius: 20px; margin-top: 10px; overflow: hidden; }
+        .completed-header {
+            padding: 15px; background: #dbeafe; color: #1d3b84; font-weight: 800;
+            display: flex; justify-content: space-between; cursor: pointer; font-size: 0.85rem;
+        }
+        .completed-content { display: none; padding: 10px; }
+
+        .btn-main {
+            width: 100%; background: #1d3b84; color: white; border: none;
+            padding: 16px; border-radius: 20px; font-weight: 800; margin-top: 15px;
+            cursor: pointer; box-shadow: 0 10px 20px rgba(29, 59, 132, 0.2);
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none; justify-content: center;
+            align-items: center; z-index: 1000; backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white; width: 85%; max-width: 320px; padding: 25px;
+            border-radius: 30px; text-align: center; position: relative;
+        }
+
+        .input-styled { width: 100%; padding: 12px; margin-bottom: 10px; border: 2px solid #edf2f7; border-radius: 12px; outline: none; font-weight: 700; }
+        .btn-modal { background: #1d3b84; color: white; border: none; padding: 12px; border-radius: 15px; width: 100%; font-weight: 800; cursor: pointer; }
+        
+        .btn-help-mini { 
+            background: #e5f0fa; color: #3895d3; border: none; 
+            padding: 4px 10px; border-radius: 10px; font-size: 0.65rem; 
+            font-weight: 800; cursor: pointer;
+        }
+        .label-group { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+    <a href="principal.html" class="back-nav">
+        <span class="material-symbols-rounded">arrow_back_ios</span> Regresar
+    </a>
+
+    <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,96L48,112C96,128,192,160,288,144C384,128,480,64,576,64C672,64,768,128,864,154.7C960,181,1056,171,1152,144C1248,117,1344,75,1392,53.3L1440,32L1440,0L0,0Z"></path>
+    </svg>
+
+    <div class="mobile-container">
+        <div class="logo-container"><span style="color:#3895d3; font-weight:800; font-size:35px;">B</span></div>
+
+        <div class="goals-card">
+            <div class="goals-header">Mis Metas</div>
+            <table>
+                <thead><tr><th>Meta</th><th>Progreso</th><th>Acción</th></tr></thead>
+                <tbody id="lista-metas"></tbody>
+            </table>
+        </div>
+
+        <div class="completed-section">
+            <div class="completed-header" onclick="toggleCompleted()">
+                <span>🏆 Metas Alcanzadas</span>
+                <span id="arrow" class="material-symbols-rounded">expand_more</span>
+            </div>
+            <div class="completed-content" id="lista-alcanzadas"></div>
+        </div>
+
+        <button class="btn-main" onclick="abrirModal('modalNuevaMeta')">+ Nueva Meta de Ahorro</button>
+    </div>
+
+    <div class="modal-overlay" id="modalNuevaMeta">
+        <div class="modal-content">
+            <h3 style="color:#1d3b84; margin-bottom:15px; font-weight:800;">Nueva Meta</h3>
+            <input type="text" id="m-nombre" class="input-styled" placeholder="¿Qué quieres lograr?">
+            <input type="number" id="m-obj" class="input-styled" placeholder="Monto objetivo ($)">
+            
+            <div class="label-group">
+                <label style="font-size:0.75rem; font-weight:700; color:#718096;">Prioridad</label>
+                <button class="btn-help-mini" onclick="mostrarAyuda('Prioridad', 'Alta: Gastos necesarios.\nMedia: Gustos o planes.\nBaja: Deseos a futuro.')">¿Qué es?</button>
+            </div>
+            
+            <select id="m-prio" class="input-styled">
+                <option value="Alta">Alta</option>
+                <option value="Media" selected>Media</option>
+                <option value="Baja">Baja</option>
+            </select>
+            
+            <button class="btn-modal" onclick="guardarMeta()">Crear Meta</button>
+            <button style="background:none; border:none; color:#a0aec0; margin-top:10px; cursor:pointer; font-weight:700;" onclick="cerrarModal('modalNuevaMeta')">Cancelar</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalAbonar">
+        <div class="modal-content">
+            <h3 id="tituloAbonar" style="color:#1d3b84; font-weight:800; margin-bottom:10px;">Abonar</h3>
+            <p style="font-size: 0.9rem; color: #718096; margin-bottom: 15px;">¿Cuánto dinero vas a sumar hoy?</p>
+            <input type="number" id="montoAbono" class="input-styled" placeholder="$0.00">
+            <button class="btn-modal" onclick="confirmarAbono()">Confirmar Abono</button>
+            <button style="background:none; border:none; color:#a0aec0; margin-top:10px; cursor:pointer; font-weight:700;" onclick="cerrarModal('modalAbonar')">Cerrar</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalAyuda">
+        <div class="modal-content">
+            <span class="material-symbols-rounded" style="font-size: 48px; color: #3895d3; margin-bottom: 10px;">info</span>
+            <h3 id="ayudaTitle" style="color:#1d3b84; font-weight:800;">Ayuda</h3>
+            <p id="ayudaBody" style="font-size: 0.95rem; color: #718096; line-height: 1.5; margin-bottom: 20px;"></p>
+            <button class="btn-modal" onclick="cerrarModal('modalAyuda')">¡Entendido!</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalExito">
+        <div class="modal-content">
+            <span class="material-symbols-rounded" style="font-size: 50px; color: #3895d3;">workspace_premium</span>
+            <h3 style="color:#1d3b84; font-weight:800;">¡Felicidades!</h3>
+            <p id="msgExito" style="font-size: 0.9rem; color: #718096; margin: 10px 0;"></p>
+            <button class="btn-modal" onclick="cerrarModal('modalExito')">¡Genial!</button>
+        </div>
+    </div>
+
+   <script>
+        // Cargar metas y asegurar que haya un saldo inicial si no existe
+        let metas = JSON.parse(localStorage.getItem('bolsillo_metas')) || [
+            { nombre: "Fondo de Emergencia", obj: 10000, actual: 0, prio: "Alta", terminada: false }
+        ];
+        let metaActualIdx = null;
+
+        function abrirModal(id) { 
+            document.getElementById(id).style.display = 'flex'; 
+            if(id === 'modalAbonar') setTimeout(() => document.getElementById('montoAbono').focus(), 100);
+        }
+        function cerrarModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function mostrarAyuda(titulo, texto) {
+            document.getElementById('ayudaTitle').innerText = titulo;
+            document.getElementById('ayudaBody').innerText = texto;
+            abrirModal('modalAyuda');
+        }
+
+        function guardarMeta() {
+            const n = document.getElementById('m-nombre').value;
+            const o = parseFloat(document.getElementById('m-obj').value);
+            if(!n || !o) return;
+            metas.push({ nombre: n, obj: o, actual: 0, prio: document.getElementById('m-prio').value, terminada: false });
+            actualizarLocal();
+            cerrarModal('modalNuevaMeta');
+            render();
+        }
+
+        function prepararAbono(idx) {
+            metaActualIdx = idx;
+            document.getElementById('tituloAbonar').innerText = `Abonar a ${metas[idx].nombre}`;
+            abrirModal('modalAbonar');
+        }
+
+        function confirmarAbono() {
+            const monto = parseFloat(document.getElementById('montoAbono').value);
+            let saldoDisponible = parseFloat(sessionStorage.getItem('saldo_sesion')) || 0;
+
+            if(!monto || monto <= 0) return;
+
+            // VALIDACIÓN: ¿Tiene dinero suficiente en el banco?
+            if (monto > saldoDisponible) {
+                alert("No tienes saldo suficiente en tu cuenta vinculada para este abono.");
+                return;
+            }
+
+            // Restar del saldo principal (Simulación de transferencia a ahorro)
+            saldoDisponible -= monto;
+            sessionStorage.setItem('saldo_sesion', saldoDisponible.toFixed(2));
+
+            // Sumar a la meta
+            metas[metaActualIdx].actual += monto;
+
+            if(metas[metaActualIdx].actual >= metas[metaActualIdx].obj) {
+                metas[metaActualIdx].actual = metas[metaActualIdx].obj;
+                metas[metaActualIdx].terminada = true;
+                document.getElementById('msgExito').innerText = `¡Meta alcanzada! Has movido $${monto} a ${metas[metaActualIdx].nombre}.`;
+                cerrarModal('modalAbonar');
+                abrirModal('modalExito');
+            } else { 
+                cerrarModal('modalAbonar'); 
+            }
+
+            document.getElementById('montoAbono').value = "";
+            actualizarLocal();
+            render();
+        }
+
+        function render() {
+            const lista = document.getElementById('lista-metas');
+            const listaComp = document.getElementById('lista-alcanzadas');
+            lista.innerHTML = ""; listaComp.innerHTML = "";
+            
+            metas.forEach((m, i) => {
+                const por = (m.actual / m.obj * 100).toFixed(0);
+                if(!m.terminada) {
+                    lista.innerHTML += `
+                        <tr>
+                            <td>${m.nombre}<br><small style="color:${m.prio === 'Alta' ? '#f56565' : '#3895d3'}">${m.prio}</small></td>
+                            <td style="width:45%">
+                                <div style="font-size:0.6rem">$${m.actual.toLocaleString()} / $${m.obj.toLocaleString()}</div>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${por}%"></div></div>
+                            </td>
+                            <td><button class="btn-action" onclick="prepararAbono(${i})"><span class="material-symbols-rounded">add</span></button></td>
+                        </tr>`;
+                } else {
+                    listaComp.innerHTML += `
+                        <div style="padding:12px; border-bottom:1px solid #dbeafe; display:flex; justify-content:space-between; font-size:0.8rem;">
+                            <span>✅ ${m.nombre}</span>
+                            <span style="font-weight:800; color:#3895d3;">$${m.obj.toLocaleString()}</span>
+                        </div>`;
+                }
+            });
+            if(listaComp.innerHTML === "") listaComp.innerHTML = "<p style='padding:10px; font-size:0.7rem; color:#a0aec0;'>No hay metas completadas aún.</p>";
+        }
+
+        function toggleCompleted() {
+            const content = document.getElementById('lista-alcanzadas');
+            const arrow = document.getElementById('arrow');
+            const isVisible = content.style.display === 'block';
+            content.style.display = isVisible ? 'none' : 'block';
+            arrow.style.transform = isVisible ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+
+        function actualizarLocal() { 
+            localStorage.setItem('bolsillo_metas', JSON.stringify(metas)); 
+        }
+
+        window.onload = function() {
+            // Verificar sesión al cargar
+            if (!localStorage.getItem('usuario_activo')) {
+                window.location.href = 'index.html';
+                return;
+            }
+            render();
+        };
+    </script>
+</body>
+</html>

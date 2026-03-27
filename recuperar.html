@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsillo - Cambiar Contraseña</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background-color: #f0f7ff; display: flex; flex-direction: column;
+            align-items: center; min-height: 100vh; color: #4a5568; overflow-x: hidden;
+        }
+
+        .back-nav {
+            position: absolute; top: 20px; left: 15px; z-index: 100;
+            display: flex; align-items: center; text-decoration: none;
+            color: white; font-weight: 700; gap: 5px;
+        }
+
+        .wave-top { position: absolute; top: 0; left: 0; width: 100%; height: 160px; z-index: 1; }
+
+        .mobile-container {
+            width: 90%; max-width: 400px; margin-top: 60px;
+            display: flex; flex-direction: column; align-items: center; z-index: 10;
+        }
+
+        .logo-container {
+            width: 80px; height: 80px; background-color: white; border-radius: 25px;
+            display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1); border: 3px solid #3895d3; margin-bottom: 20px;
+        }
+
+        .logo-text { font-size: 40px; font-weight: 800; color: #3895d3; }
+
+        .change-card {
+            background: white; width: 100%; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05); padding: 30px 25px;
+            display: flex; flex-direction: column; gap: 15px; margin-bottom: 25px;
+        }
+
+        .card-header { text-align: center; margin-bottom: 5px; }
+        .card-header h2 { font-size: 1.3rem; color: #1d3b84; font-weight: 800; }
+
+        .input-group { display: flex; flex-direction: column; }
+        .input-group label { font-size: 0.8rem; font-weight: 700; margin-bottom: 4px; color: #718096; margin-left: 5px; }
+
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper .icon-main { position: absolute; left: 12px; color: #a0aec0; font-size: 20px; }
+
+        .input-wrapper input {
+            width: 100%; padding: 12px 40px 12px 40px; border: 2px solid #edf2f7;
+            border-radius: 12px; font-size: 0.95rem; outline: none; transition: all 0.3s;
+        }
+
+        .input-wrapper input:focus { border-color: #3895d3; }
+        .input-error { border-color: #d33838 !important; background-color: #fff5f5; }
+
+        .toggle-pass { 
+            position: absolute; right: 12px; color: #cbd5e0; 
+            font-size: 20px; cursor: pointer; transition: color 0.2s; user-select: none;
+        }
+        .toggle-pass.is-active { color: #3895d3 !important; }
+
+        .main-btn {
+            background: #3895d3; color: white; border: none; width: 100%;
+            padding: 15px; border-radius: 15px; font-size: 1.1rem; font-weight: 800;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(56, 149, 211, 0.3);
+            display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px;
+        }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white; width: 85%; max-width: 350px;
+            padding: 25px; border-radius: 25px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: popIn 0.3s ease-out;
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .btn-understood {
+            background: #4a5568; color: white; border: none;
+            padding: 12px; border-radius: 20px; font-weight: 700;
+            cursor: pointer; width: 100%; margin-top: 15px;
+        }
+
+        .wave-bottom-svg { width: 100%; position: fixed; bottom: -5px; height: 100px; z-index: -1; }
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="modal-alert">
+        <div class="modal-content">
+            <span class="material-symbols-rounded" id="alert-icon" style="font-size: 48px; color: #d33838; margin-bottom: 10px;">warning</span>
+            <h3 id="alert-title">Dato Incorrecto</h3>
+            <p id="alert-text">Por favor revisa el formato.</p>
+            <button class="btn-understood" onclick="closeAlert()">Entendido</button>
+        </div>
+    </div>
+
+    <a href="index.html" class="back-nav">
+        <span class="material-symbols-rounded">arrow_back_ios</span> Regresar
+    </a>
+
+    <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,64L48,80C96,96,192,128,288,128C384,128,480,96,576,85.3C672,75,768,85,864,112C960,139,1056,181,1152,181C1248,181,1344,139,1392,117.3L1440,96L1440,0L0,0Z"></path>
+    </svg>
+
+    <div class="mobile-container">
+        <div class="logo-container"><span class="logo-text">B</span></div>
+
+        <div class="change-card">
+            <div class="card-header">
+                <h2>Cambiar Contraseña</h2>
+                <p style="font-size: 0.8rem; color: #a0aec0;">Actualiza tus credenciales de acceso</p>
+            </div>
+            
+            <div class="input-group">
+                <label>Correo electrónico</label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded icon-main">mail</span>
+                    <input type="email" id="user-email" placeholder="El correo de tu cuenta">
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Nueva contraseña</label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded icon-main">lock</span>
+                    <input type="password" id="new-pass" placeholder="Mínimo 8 caracteres">
+                    <span class="material-symbols-rounded toggle-pass" onclick="togglePassword('new-pass', this)">visibility_off</span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>Confirmar nueva contraseña</label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded icon-main">verified_user</span>
+                    <input type="password" id="confirm-pass" placeholder="Repite tu contraseña">
+                    <span class="material-symbols-rounded toggle-pass" onclick="togglePassword('confirm-pass', this)">visibility_off</span>
+                </div>
+            </div>
+
+            <button class="main-btn" id="btn-save">
+                <span class="material-symbols-rounded">sync</span>
+                Actualizar Contraseña
+            </button>
+        </div>
+    </div>
+
+    <svg class="wave-bottom-svg" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,224L80,213.3C160,203,320,181,480,181C640,181,800,203,960,202.7C1120,203,1280,181,1360,170.7L1440,160L1440,320L0,320Z"></path>
+    </svg>
+
+    <script>
+        const emailInput = document.getElementById('user-email');
+        const modal = document.getElementById('modal-alert');
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        function showAlert(title, text, isError = true) {
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-text').innerText = text;
+            document.getElementById('alert-title').style.color = isError ? "#d33838" : "#3895d3";
+            document.getElementById('alert-icon').style.color = isError ? "#d33838" : "#3895d3";
+            document.getElementById('alert-icon').innerText = isError ? "warning" : "info";
+            modal.style.display = 'flex';
+        }
+
+        function closeAlert() { modal.style.display = 'none'; }
+
+        function togglePassword(inputId, iconElement) {
+            const input = document.getElementById(inputId);
+            if (input.type === "password") {
+                input.type = "text";
+                iconElement.innerText = "visibility";
+                iconElement.classList.add('is-active');
+            } else {
+                input.type = "password";
+                iconElement.innerText = "visibility_off";
+                iconElement.classList.remove('is-active');
+            }
+        }
+
+        emailInput.addEventListener('blur', function() {
+            if (this.value !== "" && !emailRegex.test(this.value)) {
+                this.classList.add('input-error');
+                showAlert("Formato Incorrecto", "Por favor ingresa un correo electrónico válido.");
+            } else {
+                this.classList.remove('input-error');
+            }
+        });
+
+        document.getElementById('btn-save').addEventListener('click', function() {
+            const email = emailInput.value.trim();
+            const newPass = document.getElementById('new-pass').value;
+            const confirmPass = document.getElementById('confirm-pass').value;
+            const btn = this;
+
+            if (!email || !newPass || !confirmPass) {
+                showAlert("Campos vacíos", "Por favor completa toda la información.");
+                return;
+            }
+
+            if (!emailRegex.test(email)) {
+                emailInput.classList.add('input-error');
+                showAlert("Correo inválido", "El formato del correo electrónico no es correcto.");
+                return;
+            }
+
+            if (newPass.length < 8) {
+                showAlert("Contraseña corta", "La nueva clave debe tener al menos 8 caracteres.");
+                return;
+            }
+
+            if (newPass !== confirmPass) {
+                showAlert("Error", "Las contraseñas no coinciden.");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "Guardando...";
+
+            setTimeout(() => {
+                let usersDB = JSON.parse(localStorage.getItem('usuarios_bolsillo')) || [];
+                let userIndex = usersDB.findIndex(u => u.email === email);
+
+                if (userIndex !== -1) {
+                    usersDB[userIndex].password = newPass;
+                    localStorage.setItem('usuarios_bolsillo', JSON.stringify(usersDB));
+                    showAlert("Éxito", "Tu contraseña ha sido actualizada correctamente.", false);
+                    setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+                } else {
+                    btn.disabled = false;
+                    btn.innerHTML = '<span class="material-symbols-rounded">sync</span> Actualizar Contraseña';
+                    showAlert("No encontrado", "Este correo no está registrado en Bolsillo.");
+                }
+            }, 1200);
+        });
+    </script>
+</body>
+</html>

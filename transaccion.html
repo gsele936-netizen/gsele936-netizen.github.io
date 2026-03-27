@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsillo - Transacciones</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+
+        body {
+            background-color: #f0f7ff; display: flex; flex-direction: column; align-items: center;
+            min-height: 100vh; color: #4a5568; overflow-x: hidden; padding-bottom: 80px;
+        }
+
+        .back-nav {
+            position: absolute; top: 25px; left: 15px; z-index: 100;
+            display: flex; align-items: center; text-decoration: none;
+            color: white; font-weight: 800; gap: 5px; font-size: 0.9rem;
+        }
+
+        /* Nube superior sólida */
+        .wave-top { position: absolute; top: 0; left: 0; width: 100%; height: 220px; z-index: 1; }
+
+        .mobile-container {
+            width: 92%; max-width: 450px; margin-top: 80px;
+            display: flex; flex-direction: column; align-items: center; z-index: 10; gap: 15px;
+        }
+
+        .summary-card {
+            background: #ffffff; width: 100%; border-radius: 25px;
+            box-shadow: 0 10px 25px rgba(29,59,132,0.1);
+            padding: 20px; display: grid; grid-template-columns: 1fr 1fr 1fr;
+            text-align: center; border: 2px solid #3895d3;
+        }
+        .summary-item p { font-size: 0.65rem; font-weight: 900; color: #a0aec0; text-transform: uppercase; margin-bottom: 4px; }
+        .summary-item b { font-size: 1rem; color: #1d3b84; font-weight: 900; }
+        .summary-item.highlight b { color: #3895d3; }
+
+        .register-card {
+            background: white; width: 100%; border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(29,59,132,0.05);
+            padding: 25px; display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .section-title {
+            display: flex; align-items: center; gap: 8px;
+            color: #1d3b84; font-weight: 900; font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .input-group { display: flex; flex-direction: column; gap: 6px; }
+        
+        .label-row { display: flex; justify-content: space-between; align-items: center; }
+        .label-row label { font-size: 0.75rem; font-weight: 800; color: #a0aec0; text-transform: uppercase; margin-left: 5px; }
+
+        .btn-help {
+            background: #eef6ff; border: 1px solid #3895d3; color: #3895d3;
+            font-size: 0.65rem; font-weight: 800; padding: 2px 8px;
+            border-radius: 6px; cursor: pointer;
+        }
+
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper span { position: absolute; left: 15px; color: #3895d3; font-size: 20px; }
+
+        .input-wrapper input, .input-wrapper select {
+            width: 100%; padding: 14px 15px 14px 45px;
+            border: 1px solid #edf2f7; border-radius: 18px;
+            font-size: 0.95rem; font-weight: 700; outline: none; transition: 0.3s;
+            background: #f8fafc; color: #4a5568;
+        }
+        .input-wrapper input:focus, .input-wrapper select:focus { border-color: #3895d3; background: white; }
+
+        .btn-submit {
+            background: #1d3b84; color: white; border: none;
+            width: 100%; padding: 18px; border-radius: 20px;
+            font-size: 1rem; font-weight: 900; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(29,59,132,0.2);
+            margin-top: 10px; display: flex; justify-content: center;
+            align-items: center; gap: 10px; transition: 0.3s;
+        }
+        .btn-submit:active { transform: scale(0.97); }
+
+        .history-card {
+            background: white; width: 100%; border-radius: 25px;
+            padding: 20px; box-shadow: 0 10px 25px rgba(29,59,132,0.05);
+        }
+        .history-header { font-size: 0.75rem; font-weight: 900; color: #a0aec0; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .item-row { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid #f0f7ff; }
+        .item-row:last-child { border-bottom: none; }
+        
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white; width: 85%; max-width: 350px;
+            padding: 30px 25px; border-radius: 25px; text-align: center;
+        }
+        .btn-understood { background: #1d3b84; color: white; border: none; padding: 14px; border-radius: 15px; font-weight: 800; width: 100%; cursor: pointer; margin-top: 20px; }
+
+        .wave-bottom { position: fixed; bottom: 0; width: 100%; height: 80px; z-index: -1; pointer-events: none; }
+
+    </style>
+</head>
+<body>
+
+    <div class="modal-overlay" id="modal-info">
+        <div class="modal-content">
+            <span class="material-symbols-rounded" style="font-size: 48px; color: #3895d3; margin-bottom: 10px;">help_center</span>
+            <h3 id="info-title" style="color: #1d3b84; font-weight: 900; margin-bottom: 10px;">Ayuda</h3>
+            <p id="info-text" style="font-size: 0.9rem; color: #718096; line-height: 1.5;"></p>
+            <button class="btn-understood" onclick="closeInfo()">Entendido</button>
+        </div>
+    </div>
+
+    <a href="principal.html" class="back-nav">
+        <span class="material-symbols-rounded">arrow_back_ios</span> Regresar
+    </a>
+
+    <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,64L48,80C96,96,192,128,288,128C384,128,480,96,576,85.3C672,75,768,85,864,112C960,139,1056,181,1152,181C1248,181,1344,139,1392,117.3L1440,96L1440,0L0,0Z"></path>
+    </svg>
+
+    <div class="mobile-container">
+        <div class="summary-card">
+            <div class="summary-item"><p>Ingresos</p><b id="sum-ingresos">$0</b></div>
+            <div class="summary-item"><p>Gastos</p><b id="sum-gastos">$0</b></div>
+            <div class="summary-item highlight"><p>Deducible</p><b id="sum-deducible">$0</b></div>
+        </div>
+
+        <div class="register-card">
+            <div class="section-title">
+                <span class="material-symbols-rounded">add_circle</span> 
+                Registrar Movimiento
+            </div>
+
+            <div class="input-group">
+                <div class="label-row">
+                    <label>Tipo de movimiento</label>
+                    <button class="btn-help" onclick="showHelp('tipo')">¿Qué es?</button>
+                </div>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">swap_vert</span>
+                    <select id="tipo" onchange="actualizarInterfaz()">
+                        <option value="gasto">Gasto (-)</option>
+                        <option value="ingreso">Ingreso (+)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label id="label-desc">¿En qué gastaste?</label>
+                <div class="input-wrapper">
+                    <span class="material-symbols-rounded">description</span>
+                    <input type="text" id="desc" placeholder="Ej. Supermercado">
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="input-group">
+                    <label>Monto</label>
+                    <div class="input-wrapper">
+                        <span class="material-symbols-rounded">payments</span>
+                        <input type="number" id="monto" placeholder="0.00" oninput="validarMonto(this)">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Categoría</label>
+                    <div class="input-wrapper">
+                        <span class="material-symbols-rounded">category</span>
+                        <select id="cat"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seccion-deducible" class="input-group" style="margin-top: 5px;">
+                <div class="label-row">
+                    <label style="display: flex; align-items: center; gap: 10px; cursor: pointer; text-transform: none; color: #4a5568;">
+                        <input type="checkbox" id="deducible" style="width: 18px; height: 18px; accent-color: #3895d3;"> 
+                        Factura deducible
+                    </label>
+                    <button class="btn-help" onclick="showHelp('deducible')">¿Para qué sirve?</button>
+                </div>
+            </div>
+
+            <button class="btn-submit" onclick="guardar()">
+                Guardar Movimiento
+            </button>
+        </div>
+
+        <div class="history-card">
+            <p class="history-header">Movimientos Recientes</p>
+            <div id="lista-movimientos"></div>
+        </div>
+    </div>
+
+    <svg class="wave-bottom" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,224L48,213.3C96,203,192,181,288,186.7C384,192,480,224,576,218.7C672,213,768,171,864,149.3C960,128,1056,128,1152,149.3C1248,171,1344,213,1392,234.7L1440,256L1440,320L0,320Z"></path>
+    </svg>
+
+    <script>
+        const catsGastos = ["🍟 Alimentación", "🚗 Transporte", "🏥 Salud", "🎓 Educación", "🏠 Hogar", "📦 Otros"];
+        const catsIngresos = ["💰 Sueldo", "📈 Inversión", "🎁 Regalo", "🤝 Venta"];
+        let movimientos = JSON.parse(localStorage.getItem('bolsillo_movs')) || [];
+
+        function showHelp(campo) {
+            const modal = document.getElementById('modal-info');
+            const title = document.getElementById('info-title');
+            const text = document.getElementById('info-text');
+            
+            if(campo === 'tipo') {
+                title.innerText = "Tipos de Movimiento";
+                text.innerText = "Los 'Gastos' restan de tu saldo total, mientras que los 'Ingresos' lo aumentan. Al cambiar el tipo, verás categorías diferentes.";
+            } else {
+                title.innerText = "¿Qué es Deducible?";
+                text.innerText = "Son gastos que puedes reportar al SAT para reducir tus impuestos. Marca esto si solicitaste factura (CFDI) de salud, educación o servicios profesionales.";
+            }
+            modal.style.display = 'flex';
+        }
+
+        function closeInfo() { document.getElementById('modal-info').style.display = 'none'; }
+
+        function validarMonto(input) { if (input.value < 0) input.value = 0; }
+
+        function actualizarInterfaz() {
+            const tipo = document.getElementById('tipo').value;
+            const labelDesc = document.getElementById('label-desc');
+            const inputDesc = document.getElementById('desc');
+            const catSelect = document.getElementById('cat');
+            const secDeducible = document.getElementById('seccion-deducible');
+            
+            if(tipo === 'ingreso') {
+                labelDesc.innerText = "¿De dónde viene el dinero?";
+                inputDesc.placeholder = "Ej. Pago de cliente";
+                secDeducible.style.display = "none";
+            } else {
+                labelDesc.innerText = "¿En qué gastaste?";
+                inputDesc.placeholder = "Ej. Supermercado";
+                secDeducible.style.display = "flex";
+            }
+
+            catSelect.innerHTML = "";
+            const lista = (tipo === 'gasto') ? catsGastos : catsIngresos;
+            lista.forEach(c => {
+                let opt = document.createElement('option');
+                opt.value = c; opt.innerText = c;
+                catSelect.appendChild(opt);
+            });
+        }
+
+        function guardar() {
+            const tipo = document.getElementById('tipo').value;
+            const desc = document.getElementById('desc').value.trim();
+            const monto = parseFloat(document.getElementById('monto').value);
+
+            if (!desc || isNaN(monto) || monto <= 0) {
+                alert("Ingresa una descripción y un monto válido.");
+                return;
+            }
+
+            const nuevo = {
+                tipo, desc, monto,
+                cat: document.getElementById('cat').value,
+                deducible: tipo === 'gasto' ? document.getElementById('deducible').checked : false,
+                fecha: new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
+            };
+
+            movimientos.unshift(nuevo);
+            localStorage.setItem('bolsillo_movs', JSON.stringify(movimientos));
+            document.getElementById('desc').value = "";
+            document.getElementById('monto').value = "";
+            render();
+        }
+
+        function render() {
+            const contenedor = document.getElementById('lista-movimientos');
+            let ing = 0, gas = 0, ded = 0;
+            contenedor.innerHTML = "";
+
+            movimientos.forEach(m => {
+                if(m.tipo === 'ingreso') ing += m.monto;
+                else {
+                    gas += m.monto;
+                    if(m.deducible) ded += m.monto;
+                }
+
+                contenedor.innerHTML += `
+                    <div class="item-row">
+                        <div style="display:flex; flex-direction:column;">
+                            <span style="font-weight:900; font-size:0.95rem; color:#1d3b84;">${m.desc}</span>
+                            <span style="font-size:0.75rem; color:#a0aec0; font-weight:700;">${m.fecha} • ${m.cat} ${m.deducible ? '<span style="color:#3895d3">★</span>' : ''}</span>
+                        </div>
+                        <div style="font-weight:900; font-size:1rem; color: ${m.tipo === 'ingreso' ? '#2ecc71' : '#e74c3c'}">
+                            ${m.tipo === 'ingreso' ? '+' : '-'}$${m.monto.toLocaleString()}
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('sum-ingresos').innerText = `$${ing.toLocaleString()}`;
+            document.getElementById('sum-gastos').innerText = `$${gas.toLocaleString()}`;
+            document.getElementById('sum-deducible').innerText = `$${ded.toLocaleString()}`;
+        }
+
+        window.onload = () => { actualizarInterfaz(); render(); };
+    </script>
+</body>
+</html>

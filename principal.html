@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bolsillo - Dashboard Principal</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Nunito', sans-serif; }
+        body { background-color: #f0f7ff; overflow-x: hidden; color: #4a5568; padding-bottom: 50px; }
+
+        .sidebar {
+            position: fixed; top: 0; right: -280px; width: 280px; height: 100%;
+            background: white; z-index: 1000; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 20px 15px; box-shadow: -10px 0 30px rgba(0,0,0,0.1);
+            display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .sidebar.active { right: 0; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; z-index: 999; backdrop-filter: blur(2px); }
+
+        .menu-section-title { 
+            font-size: 0.75rem; 
+            font-weight: 900; 
+            color: #a0aec0; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            margin: 15px 0 8px 10px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+        }
+        
+        .menu-nav-item { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+        .menu-link-main {
+            display: flex; align-items: center; justify-content: space-between;
+            text-decoration: none; color: #4a5568; padding: 12px;
+            border-radius: 12px; background: #fff; border: 1px solid #f0f7ff; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .link-info { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 0.9rem; }
+        .link-icon { color: #3895d3; font-size: 22px; }
+
+        .btn-help-mini {
+            background: #eef6ff; border: 1px solid #3895d3; color: #3895d3;
+            font-size: 0.65rem; font-weight: 800; padding: 2px 8px;
+            border-radius: 6px; cursor: pointer; margin-right: 5px;
+        }
+
+        .header { background: #1d3b84; height: 160px; padding: 30px 20px; position: relative; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; position: relative; z-index: 10; }
+        .user-greeting h2 { color: white; font-weight: 900; }
+        .user-greeting p { color: #a3bffa; font-size: 0.8rem; font-weight: 700; }
+        .btn-menu-open { background: #3895d3; color: white; border: none; width: 45px; height: 45px; border-radius: 12px; cursor: pointer; display: flex; justify-content: center; align-items: center; }
+        
+        .wave-top { position: absolute; top: 0; left: 0; width: 100%; height: 220px; z-index: 1; }
+        .wave-bottom { position: fixed; bottom: 0; left: 0; width: 100%; height: 100px; z-index: -1; pointer-events: none; }
+
+        .main-container { padding: 20px; margin-top: -50px; position: relative; z-index: 20; display: flex; flex-direction: column; gap: 15px; }
+        
+        .card-balance { background: white; border-radius: 25px; padding: 20px; box-shadow: 0 10px 25px rgba(29,59,132,0.1); text-align: center; }
+        .card-balance h1 { font-size: 2.2rem; color: #1d3b84; font-weight: 900; margin: 5px 0; }
+
+        .bank-status-card {
+            background: white; border-radius: 20px; padding: 15px;
+            display: flex; align-items: center; justify-content: space-between;
+            border: 1px solid #edf2f7; text-decoration: none; transition: 0.3s;
+        }
+        .bank-status-card:active { transform: scale(0.98); }
+        .bank-flex { display: flex; align-items: center; gap: 12px; }
+        .bank-status-indicator {
+            width: 42px; height: 42px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .status-connected { background: #e6fffa; color: #38b2ac; }
+        .status-disconnected { background: #fff5f5; color: #f56565; }
+        .bank-info-text p { font-size: 0.65rem; font-weight: 800; color: #a0aec0; text-transform: uppercase; }
+        .bank-info-text h4 { font-size: 0.85rem; font-weight: 800; color: #1d3b84; }
+
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .summary-card { background: white; border-radius: 20px; padding: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.03); text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 5px; border: 1px solid #edf2f7; }
+        .summary-card h4 { font-size: 0.7rem; text-transform: uppercase; color: #a0aec0; display: flex; align-items: center; gap: 5px; }
+        .summary-card .value { font-size: 1.1rem; font-weight: 800; color: #1d3b84; }
+        .summary-card .subtext { font-size: 0.65rem; color: #3895d3; font-weight: 700; }
+
+        .alert-box { background: #fff; border-radius: 20px; padding: 15px; display: flex; align-items: center; gap: 12px; border-left: 5px solid #3895d3; box-shadow: 0 5px 15px rgba(0,0,0,0.02); }
+        .alert-content p { font-size: 0.8rem; font-weight: 800; color: #1d3b84; }
+        .alert-content span { font-size: 0.7rem; color: #4a5568; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; justify-content: center; align-items: center; z-index: 2000; backdrop-filter: blur(4px); }
+        .modal-box { background: white; width: 85%; max-width: 350px; padding: 25px; border-radius: 25px; text-align: center; }
+        .btn-understood { background: #1d3b84; color: white; border: none; padding: 12px; border-radius: 15px; font-weight: 800; width: 100%; cursor: pointer; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+    <div class="modal" id="modal-help">
+        <div class="modal-box">
+            <span class="material-symbols-rounded" style="font-size: 40px; color: #3895d3;">help_center</span>
+            <h3 id="help-title" style="color: #1d3b84; margin: 10px 0; font-weight: 800;">¿Qué es?</h3>
+            <p id="help-text" style="font-size: 0.9rem; color: #4a5568; line-height: 1.4;"></p>
+            <button class="btn-understood" onclick="closeHelp()">Entendido</button>
+        </div>
+    </div>
+
+    <nav class="sidebar" id="sidebar">
+        <div style="margin-bottom: 20px; padding: 10px; border-bottom: 1px solid #f0f7ff;">
+            <h3 style="color: #1d3b84; font-weight: 900;">Bolsillo Menú</h3>
+        </div>
+
+        <p class="menu-section-title">
+            <span>💸 Finanzas</span>
+            <button class="btn-help-mini" onclick="showHelp('Finanzas', 'Gestiona tus transacciones diarias, revisa tu historial y conecta tus cuentas bancarias.')">¿Qué es?</button>
+        </p>
+        <div class="menu-nav-item">
+            <a href="transaccion.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">add_card</span> Transacción</div></a>
+        </div>
+        <div class="menu-nav-item">
+            <a href="historial.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">history</span> Historial</div></a>
+        </div>
+        <div class="menu-nav-item">
+            <a href="banco.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">account_balance</span> Conectar Banco</div></a>
+        </div>
+
+        <p class="menu-section-title">
+            <span>📊 Análisis</span>
+            <button class="btn-help-mini" onclick="showHelp('Análisis', 'Visualiza tus gastos e ingresos a través de reportes detallados y gráficas interactivas.')">¿Qué es?</button>
+        </p>
+        <div class="menu-nav-item">
+            <a href="reportes.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">bar_chart</span> Reportes</div></a>
+        </div>
+        <div class="menu-nav-item">
+            <a href="avanzado.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">monitoring</span> Análisis Avanzado</div></a>
+        </div>
+
+        <p class="menu-section-title">
+            <span>🎯 Objetivos</span>
+            <button class="btn-help-mini" onclick="showHelp('Objetivos', 'Establece y monitorea tus metas de ahorro para alcanzar tus sueños financieros.')">¿Qué es?</button>
+        </p>
+        <div class="menu-nav-item">
+            <a href="metas.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">ads_click</span> Metas de Ahorro</div></a>
+        </div>
+
+        <p class="menu-section-title">
+            <span>🧾 Impuestos</span>
+            <button class="btn-help-mini" onclick="showHelp('Impuestos', 'Realiza un seguimiento de tus obligaciones fiscales, ISR estimado y facturas.')">¿Qué es?</button>
+        </p>
+        <div class="menu-nav-item">
+            <a href="declaracion.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">receipt_long</span> Declaración e ISR</div></a>
+        </div>
+        <div class="menu-nav-item">
+            <a href="factura.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">folder_open</span> Facturas</div></a>
+        </div>
+
+        <p class="menu-section-title">
+            <span>👤 Usuario</span>
+            <button class="btn-help-mini" onclick="showHelp('Usuario', 'Configura tu perfil, ajusta la seguridad y accede al centro de ayuda.')">¿Qué es?</button>
+        </p>
+        <div class="menu-nav-item">
+            <a href="perfil.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">person</span> Perfil</div></a>
+        </div>
+        <div class="menu-nav-item">
+            <a href="ayuda.html" class="menu-link-main"><div class="link-info"><span class="material-symbols-rounded link-icon">help</span> Ayuda</div></a>
+        </div>
+
+        <a href="#" onclick="cerrarSesion()" style="color:#d33838; margin-top:30px; text-decoration:none; font-weight:800; padding:20px 10px; border-top: 1px solid #eee;">Cerrar Sesión</a>
+    </nav>
+
+    <header class="header">
+        <svg class="wave-top" viewBox="0 0 1440 320" preserveAspectRatio="none">
+            <path fill="#1d3b84" d="M0,64L48,80C96,96,192,128,288,128C384,128,480,96,576,85.3C672,75,768,85,864,112C960,139,1056,181,1152,181C1248,181,1344,139,1392,117.3L1440,96L1440,0L0,0Z"></path>
+        </svg>
+        <div class="top-bar">
+            <div class="user-greeting">
+                <p id="current-date">--</p>
+                <h2>Hola, <span id="user-name">Usuario</span></h2>
+            </div>
+            <button class="btn-menu-open" onclick="toggleMenu()"><span class="material-symbols-rounded">menu</span></button>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <section class="card-balance">
+            <h4 style="font-size: 0.7rem; color: #a0aec0; text-transform: uppercase;">Saldo Total Disponible</h4>
+            <h1 id="saldo-total">$0.00</h1>
+            <p style="font-size: 0.75rem; color: #3895d3; font-weight: 700; margin-top: 5px;" id="banco-info">Sin banco vinculado</p>
+        </section>
+
+        <a href="banco.html" class="bank-status-card" id="bank-status-container">
+            <div class="bank-flex">
+                <div id="bank-icon-box" class="bank-status-indicator status-disconnected">
+                    <span class="material-symbols-rounded" id="bank-status-icon">link_off</span>
+                </div>
+                <div class="bank-info-text">
+                    <p>Sincronización</p>
+                    <h4 id="bank-status-label">Banco no conectado</h4>
+                </div>
+            </div>
+            <span class="material-symbols-rounded" style="color: #cbd5e0;">chevron_right</span>
+        </a>
+
+        <div class="summary-grid">
+            <div class="summary-card">
+                <h4><span class="material-symbols-rounded" style="font-size:14px">analytics</span> Análisis</h4>
+                <div class="value" id="resumen-gastos">$0.00</div>
+                <div class="subtext">Gastos del mes</div>
+            </div>
+            <div class="summary-card">
+                <h4><span class="material-symbols-rounded" style="font-size:14px">ads_click</span> Objetivos</h4>
+                <div class="value" id="resumen-metas">0%</div>
+                <div class="subtext">Avance total</div>
+            </div>
+        </div>
+
+        <div class="summary-card" style="width: 100%;">
+            <h4><span class="material-symbols-rounded" style="font-size:14px">description</span> Impuestos</h4>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <div class="value" id="resumen-isr">$0.00</div>
+                    <div class="subtext">ISR Estimado</div>
+                </div>
+                <div style="text-align: right;">
+                    <div class="value" id="resumen-facturas">0</div>
+                    <div class="subtext">Facturas registradas</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert-box" id="notif-box">
+            <span class="material-symbols-rounded" style="color: #3895d3; font-size: 28px;">notifications</span>
+            <div class="alert-content">
+                <p>Notificaciones</p>
+                <span id="notif-text">No tienes avisos nuevos.</span>
+            </div>
+        </div>
+
+        <div class="alert-box">
+            <span class="material-symbols-rounded" style="color: #3895d3; font-size: 28px;">tips_and_updates</span>
+            <div class="alert-content">
+                <p>Recomendación</p>
+                <span id="reco-text">Conecta tu banco para darte consejos de ahorro.</span>
+            </div>
+        </div>
+    </main>
+
+    <svg class="wave-bottom" viewBox="0 0 1440 320" preserveAspectRatio="none">
+        <path fill="#1d3b84" d="M0,224L48,213.3C96,203,192,181,288,186.7C384,192,480,224,576,218.7C672,213,768,171,864,149.3C960,128,1056,128,1152,149.3C1248,171,1344,213,1392,234.7L1440,256L1440,320L0,320Z"></path>
+    </svg>
+
+  <script>
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('active');
+            overlay.style.display = sidebar.classList.contains('active') ? 'block' : 'none';
+        }
+
+        function showHelp(title, text) {
+            document.getElementById('help-title').innerText = title;
+            document.getElementById('help-text').innerText = text;
+            document.getElementById('modal-help').style.display = 'flex';
+        }
+
+        function closeHelp() { document.getElementById('modal-help').style.display = 'none'; }
+
+        function actualizarDashboard() {
+            const userJson = localStorage.getItem('usuario_activo');
+            if (!userJson) {
+                window.location.href = 'index.html';
+                return;
+            }
+            const user = JSON.parse(userJson);
+            const nombreMostrar = user.nombre || user.full_name || "Usuario";
+            document.getElementById('user-name').innerText = nombreMostrar.split(' ')[0];
+
+            // 2. Cargar Movimientos y Facturas
+            const movs = JSON.parse(localStorage.getItem('bolsillo_movs')) || [];
+            const facturas = JSON.parse(localStorage.getItem('bolsillo_facturas')) || [];
+            
+            const totalGastos = movs
+                .filter(m => m.tipo === 'gasto')
+                .reduce((acc, m) => acc + parseFloat(m.monto), 0);
+
+            const bancoData = localStorage.getItem('temp_banco');
+            const saldoDisplay = document.getElementById('saldo-total');
+            const bancoInfoPara = document.getElementById('banco-info');
+            
+            let saldoFinal = 0;
+
+            if (bancoData) {
+                const banco = JSON.parse(bancoData);
+                document.getElementById('bank-icon-box').className = 'bank-status-indicator status-connected';
+                document.getElementById('bank-status-icon').innerText = 'account_balance';
+                document.getElementById('bank-status-label').innerText = 'Conectado a ' + (banco.banco || "tu banco");
+                bancoInfoPara.innerText = `${banco.banco} •••• ${banco.cuenta || '0000'}`;
+
+                let saldoInicial = parseFloat(sessionStorage.getItem('saldo_sesion'));
+                if (!saldoInicial) {
+                    saldoInicial = (Math.random() * (45000 - 12000) + 12000);
+                    sessionStorage.setItem('saldo_sesion', saldoInicial);
+                }
+                
+                const totalIngresosHistorial = movs
+                    .filter(m => m.tipo === 'ingreso')
+                    .reduce((acc, m) => acc + parseFloat(m.monto), 0);
+                
+                saldoFinal = saldoInicial + totalIngresosHistorial - totalGastos;
+            }
+
+            const fmt = (n) => new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' }).format(n);
+            
+            saldoDisplay.innerText = fmt(saldoFinal);
+            document.getElementById('resumen-gastos').innerText = fmt(totalGastos);
+            document.getElementById('resumen-facturas').innerText = facturas.length;
+
+            const isrEstimado = saldoFinal > 0 ? saldoFinal * 0.16 : 0;
+            document.getElementById('resumen-isr').innerText = fmt(isrEstimado);
+
+            const progresoMetas = saldoFinal > 20000 ? "85%" : "30%";
+            document.getElementById('resumen-metas').innerText = progresoMetas;
+
+            if (facturas.length > 0) {
+                document.getElementById('notif-text').innerText = `Tienes ${facturas.length} facturas listas para declarar.`;
+            }
+
+            const opciones = { weekday: 'long', day: 'numeric', month: 'long' };
+            const fechaHoy = new Date().toLocaleDateString('es-ES', opciones);
+            document.getElementById('current-date').innerText = fechaHoy.charAt(0).toUpperCase() + fechaHoy.slice(1);
+        }
+
+        function cerrarSesion() {
+            localStorage.removeItem('usuario_activo');
+            sessionStorage.removeItem('saldo_sesion');
+            window.location.href = 'index.html';
+        }
+
+        // Ejecutar al cargar
+        window.onload = actualizarDashboard;
+    </script>
+</body>
+</html>
